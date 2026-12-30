@@ -571,8 +571,6 @@ window.World = (() => {
     ctx.globalAlpha = 1;
   }
 
-  const bloom = Object.assign(new Image(), { src: "images/sunflower.svg" });
-  const flower = (x, y, size) => { if (bloom.complete && bloom.naturalWidth) ctx.drawImage(bloom, x - size / 2, y - size / 2, size, size); };
   let albumStart = 0, landed = false, onLand = null, dust = [], albumX = 0;
   function dropAlbum(done) {
     if (albumStart) return;
@@ -605,8 +603,7 @@ window.World = (() => {
     shape("M-46 8L34 16L34 23L-46 15ZM34 16L50 -4L50 3L34 23Z", "#c9b791");
     shape("M-50 2L30 11L47 -11L-33 -20Z", "#7b2632");
     line("M-41 0L27 8L39 -8L-30 -16Z", "#e0b45c", 1.6);
-    ctx.save(); ctx.translate(0, -2); ctx.scale(1, .5); flower(0, 0, 34); ctx.restore();
-    flower(-34, -13, 18); flower(36, 1, 14);
+    line("M-1 -5c-7 -7 -15 2 1 7c18 -1 16 -12 -1 -7", "#f1cd7a", 2);
     ctx.restore();
     for (const d of dust) {
       d.x += d.vx; d.y += d.vy; d.vy += .05; d.life -= .025;
@@ -641,7 +638,7 @@ window.World = (() => {
       line("M0 0L-16 22M0 0L16 22", "rgba(255,230,240,.8)", .8);
       ctx.fillStyle = "#fff6e6"; ctx.fillRect(-30, 20, 60, 40);
       line("M-30 20L0 43L30 20M-30 60L-8 37M30 60L8 37", "#d9b98a", 1.3);
-      flower(0, 42, 30); flower(-24, 56, 14); flower(25, 24, 12);
+      shape("M0 38C-9 30 -13 40 0 50C13 40 9 30 0 38Z", "#d6336c");
       ctx.restore();
     }
     queen(p.x, p.y - 8 * U, k, flap, Math.sin(t / 900) * .14, t);

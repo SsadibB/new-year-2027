@@ -71,27 +71,11 @@ dialog::backdrop { background: rgba(3, 6, 14, .72); backdrop-filter: blur(5px); 
 #paper p { margin-top: .8rem; }
 #paper p:last-child { text-align: center; font-style: italic; }
 
-/* sunflowers */
-#letter { overflow: visible; padding: 1rem; background: linear-gradient(150deg, #2f5a2a, #17351c 55%, #3d6a2c); border: 2px solid #e9b93a; box-shadow: 0 30px 80px rgba(0, 0, 0, .7), inset 0 0 0 5px rgba(255, 214, 90, .18); }
-#letter::before, #letter::after { content: ""; position: absolute; width: 6.2rem; height: 6.2rem; background: url(images/sunflower.svg) center / contain no-repeat; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .45)); pointer-events: none; z-index: 1; }
-#letter::before { top: -2rem; left: -1.4rem; }
-#letter::after { bottom: -1.8rem; right: -1.4rem; transform: rotate(24deg); }
-#paper { background:
-    url(images/sunflower.svg) right -3rem top 38% / 11rem no-repeat local,
-    url(images/sunflower.svg) left -3.5rem top 72% / 12rem no-repeat local,
-    #fffaf0; position: relative; }
-#paper p { background: rgba(255, 250, 240, .86); border-radius: 6px; }
-#paper h2 { color: #8a5200; padding-top: 5.2rem; background:
-    url(images/sunflower.svg) center top / 4.8rem no-repeat,
-    url(images/sunflower.svg) calc(50% - 4.2rem) 1.4rem / 3.2rem no-repeat,
-    url(images/sunflower.svg) calc(50% + 4.2rem) 1.4rem / 3.2rem no-repeat; }
+/* the green and gold covers */
+#letter { padding: 1rem; background: linear-gradient(150deg, #2f5a2a, #17351c 55%, #3d6a2c); border: 2px solid #e9b93a; box-shadow: 0 30px 80px rgba(0, 0, 0, .7), inset 0 0 0 5px rgba(255, 214, 90, .18); }
+#paper { background: #fffaf0; }
+#paper h2 { color: #8a5200; }
 #album { background: linear-gradient(100deg, #1c3a1e, #3c6a2c 12%, #274c22); border: 2px solid #e9b93a; }
-#album[open]::before, #album[open]::after { content: ""; position: absolute; width: 4.6rem; height: 4.6rem; background: url(images/sunflower.svg) center / contain no-repeat; pointer-events: none; z-index: 1; }
-#album[open]::before { top: -1.3rem; left: -1.3rem; }
-#album[open]::after { bottom: -1.3rem; right: -1.3rem; }
-#page { background:
-    url(images/sunflower.svg) right -2.4rem top -2.4rem / 7rem no-repeat,
-    url(images/sunflower.svg) left -2.6rem bottom -2.6rem / 7.6rem no-repeat,
-    linear-gradient(90deg, #e3d09c, #fffaea 7%, #fdf2d2); }
+#page { background: linear-gradient(90deg, #e3d09c, #fffaea 7%, #fdf2d2); }
 #page h2 { color: #8a5200; }
 #page .photo { background: #fffdf4; border: 2px solid #e9b93a; }
