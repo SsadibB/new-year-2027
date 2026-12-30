@@ -276,10 +276,16 @@ window.World = (() => {
   }
 
   const mob = [], jumps = {};
+  // A spot in the painting (1536 x 864) as a place in the world.
+  const spotX = (px) => px / 1536;
+  const spotY = (py) => (H - WW * 9 / 16 + py / 864 * WW * 9 / 16) / H;
   function place() {
     mob.length = 0;
-    [[.43, .93, 1], [.73, .955, .82], [.33, .885, .7]].forEach(([x, y, size]) =>
-      mob.push({ home: x, x, y, size, dir: Math.random() < .5 ? -1 : 1, act: null, start: 0, hops: 0, from: x, next: performance.now() + rand(600, 3000), forever: false }));
+    // [from, to, depth, size]: each one has its own clear strip of grass, away from leaves and roots
+    [[735, 850, 766, .72], [700, 800, 800, .9], [805, 885, 818, 1]].forEach(([left, right, py, size]) => {
+      const x = spotX((left + right) / 2);
+      mob.push({ home: x, x, y: spotY(py), min: spotX(left), max: spotX(right), size, dir: Math.random() < .5 ? -1 : 1, act: null, start: 0, hops: 0, from: x, next: performance.now() + rand(600, 3000), forever: false });
+    });
   }
   const tallOf = (a) => H * .085 * a.size;
   const screenOf = (a) => ({ x: a.x * WW - cam, y: Y(a.y), s: tallOf(a) / 72 });
@@ -287,15 +293,18 @@ window.World = (() => {
   function animals(t) {
     for (const a of mob) {
       let pose = { air: 0, squash: Math.sin(t / 420 + a.home * 40) * .016, tilt: 0, hop: .5, dir: a.dir };
-      const stride = tallOf(a) * .85 / WW;
+      const stride = tallOf(a) * .6 / WW;
       if (!a.act && !a.forever && t > a.next) {
         a.act = ["hop", "hop", "hop", "binky", "nibble", "look", "stretch", "shake"][Math.random() * 8 | 0];
         a.start = t; a.from = a.x;
         if (a.act === "hop") {
           // turn only while sitting, and head home if it has wandered
-          if (Math.abs(a.x - a.home) > .05) a.dir = Math.sign(a.home - a.x);
-          else if (Math.random() < .5) a.dir *= -1;
-          a.hops = 2 + (Math.random() * 3 | 0);
+          if (Math.random() < .5) a.dir *= -1;
+          // never hop further than the grass goes
+          const room = (d) => Math.floor((d > 0 ? a.max - a.x : a.x - a.min) / stride);
+          if (room(a.dir) < 1) a.dir *= -1;
+          a.hops = Math.min(1 + (Math.random() * 3 | 0), room(a.dir));
+          if (a.hops < 1) { a.hops = 0; a.act = "look"; }
         }
         pose.dir = a.dir;
       }
@@ -380,6 +389,76 @@ window.World = (() => {
       g.fillStyle = "#fff"; g.beginPath(); g.arc(x - r * .2, y - r * .2, r * .2, 0, TAU); g.fill();
     }
     return (wingArt[n] = c);
+  }
+  let queenArt = null;
+  function queenWing() {
+    if (queenArt) return queenArt;
+    const c = document.createElement("canvas"); c.width = 400; c.height = 520;
+    const g = c.getContext("2d");
+    g.translate(20, 260); g.scale(16, 16);
+    const fore = new Path2D("M0 -1C1 -9 9 -16.5 22 -15C24.6 -13.6 22 -10 20.5 -8C20 -5 18 -2 15 -1C10 1 4 1 0 0Z");
+    const hind = new Path2D("M0 0C7 -1.5 16 1 15.5 7C15 10.5 12 11 11 12.5C11.5 14.5 12.5 15.5 10.5 16C9 16 8.5 13.5 7.5 12.5C6 14 4 14 3.5 12C1.5 9 0 4 0 0Z");
+    for (const [path, reach] of [[hind, 17], [fore, 26]]) {
+      const grad = g.createRadialGradient(0, 0, .5, 0, 0, reach);
+      [[0, "#fff8e1"], [.22, "#ffd1e6"], [.48, "#ff6fae"], [.72, "#d6246e"], [.9, "#7b1459"], [1, "#35082f"]].forEach(([at, col]) => grad.addColorStop(at, col));
+      g.fillStyle = grad; g.fill(path);
+      g.save(); g.clip(path);
+      // a violet sheen across the outer wing
+      const sheen = g.createLinearGradient(4, -15, 20, 12);
+      sheen.addColorStop(0, "rgba(150,110,255,0)"); sheen.addColorStop(.55, "rgba(170,130,255,.4)"); sheen.addColorStop(1, "rgba(255,190,120,.25)");
+      g.fillStyle = sheen; g.fillRect(-2, -18, 30, 36);
+      // golden veins with fine branches
+      g.strokeStyle = "rgba(255,214,120,.85)"; g.lineCap = "round";
+      for (let k = 0; k < 9; k++) {
+        const a = path === fore ? -1.08 + k * .135 : -.08 + k * .185, ex = Math.cos(a) * reach * .9, ey = Math.sin(a) * reach * .8;
+        g.lineWidth = .2; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(ex * .55, ey * .35, ex, ey); g.stroke();
+        g.lineWidth = .1;
+        for (const u of [.42, .62, .78]) { g.beginPath(); g.moveTo(ex * u, ey * u * .88); g.lineTo(ex * (u + .13), ey * (u + .02) - .9); g.moveTo(ex * u, ey * u * .88); g.lineTo(ex * (u + .12), ey * (u + .12) + .8); g.stroke(); }
+      }
+      g.lineWidth = 3; g.strokeStyle = "#35082f"; g.stroke(path);
+      g.lineWidth = 3.5; g.strokeStyle = "rgba(255,214,120,.0)"; g.stroke(path);
+      g.restore();
+      g.strokeStyle = "#ffd978"; g.lineWidth = .3; g.stroke(path);
+    }
+    // pearls along the border
+    const pearls = [[21.6, -14], [21.4, -11.4], [20, -8.8], [18.8, -5.8], [17, -3.2], [14.4, -1.8], [19.4, -15], [14.2, 5], [14, 7.8], [12.2, 9.9], [10.6, 14.6], [6.2, 12.4]];
+    pearls.forEach(([x, y], k) => {
+      const r = k % 3 ? .42 : .66, grad = g.createRadialGradient(x - .2, y - .2, 0, x, y, r);
+      grad.addColorStop(0, "#fff"); grad.addColorStop(1, "#ffd9a0");
+      g.fillStyle = grad; g.beginPath(); g.arc(x - .45, y, r, 0, TAU); g.fill();
+    });
+    // jewelled eye spots
+    for (const [x, y, r] of [[14.5, -9, 2.3], [9, 6.2, 1.9]]) {
+      [[r, "#35082f"], [r * .78, "#ffd978"], [r * .56, "#4a2bb0"], [r * .3, "#8fe3ff"]].forEach(([rr, col]) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, rr, 0, TAU); g.fill(); });
+      g.fillStyle = "#fff"; g.beginPath(); g.arc(x - r * .2, y - r * .22, r * .17, 0, TAU); g.fill();
+    }
+    return (queenArt = c);
+  }
+  let trail = [];
+  function queen(x, y, size, open, lean, t) {
+    // a trail of golden dust
+    if (trail.length === 0 || t - trail[trail.length - 1].t > 45) trail.push({ x: x + rand(-14, 14) * U, y: y + rand(-6, 22) * U, t });
+    trail = trail.filter((d) => t - d.t < 1400);
+    for (const d of trail) {
+      const age = (t - d.t) / 1400, r = (1 - age) * 4 * U;
+      ctx.globalAlpha = 1 - age; ctx.fillStyle = "#ffe6a8";
+      ctx.fillRect(d.x - r, d.y + age * 30 * U - .6, r * 2, 1.2); ctx.fillRect(d.x - .6, d.y + age * 30 * U - r, 1.2, r * 2);
+    }
+    ctx.globalAlpha = 1;
+    const art = queenWing();
+    ctx.save(); ctx.translate(x, y); ctx.rotate(lean); ctx.scale(size, size);
+    for (const side of [-1, 1]) {
+      ctx.save(); ctx.scale(side * open, 1); ctx.rotate(-(1 - open) * .12);
+      ctx.drawImage(art, -1.25, -16.25, 25, 32.5);
+      ctx.restore();
+    }
+    // a furry body with a soft ruff, and curled feelers
+    ellipse(0, 4, 1.15, 6.6, "#3a0f31"); ellipse(0, -2.4, 1.7, 3, "#5b1a4a"); ellipse(0, -6.4, 1.6, 1.6, "#3a0f31");
+    for (let k = 0; k < 5; k++) line(`M-1 ${2 + k * 1.6}q1 .7 2 0`, "rgba(255,190,220,.6)", .35);
+    ellipse(-.9, -6.8, .5, .5, "#fff"); ellipse(.9, -6.8, .5, .5, "#fff");
+    line("M-.6 -7.6C-2 -13 -5 -16 -9 -16.5M.6 -7.6C2 -13 5 -16 9 -16.5", "#ffd978", .45);
+    ellipse(-9, -16.5, 1, 1, "#ffd978"); ellipse(9, -16.5, 1, 1, "#ffd978");
+    ctx.restore();
   }
   function butterflies(t) {
     if (light.stars >= .45) return;
@@ -492,13 +571,15 @@ window.World = (() => {
     ctx.globalAlpha = 1;
   }
 
+  const bloom = Object.assign(new Image(), { src: "images/sunflower.svg" });
+  const flower = (x, y, size) => { if (bloom.complete && bloom.naturalWidth) ctx.drawImage(bloom, x - size / 2, y - size / 2, size, size); };
   let albumStart = 0, landed = false, onLand = null, dust = [], albumX = 0;
   function dropAlbum(done) {
     if (albumStart) return;
     albumStart = performance.now(); onLand = done;
-    albumX = clamp(.47 * WW, cam + 70, cam + W - 70) / WW; // to the left of the path
+    albumX = clamp(.425 * WW, cam + 70, cam + W - 70) / WW; // to the left of the path
   }
-  const albumAt = () => ({ x: albumX * WW - cam, y: Y(.84) });
+  const albumAt = () => ({ x: albumX * WW - cam, y: Y(.868) });
   function drawAlbum(t) {
     if (!albumStart) return;
     const p = albumAt(), age = (t - albumStart) / 1000;
@@ -524,7 +605,8 @@ window.World = (() => {
     shape("M-46 8L34 16L34 23L-46 15ZM34 16L50 -4L50 3L34 23Z", "#c9b791");
     shape("M-50 2L30 11L47 -11L-33 -20Z", "#7b2632");
     line("M-41 0L27 8L39 -8L-30 -16Z", "#e0b45c", 1.6);
-    line("M-1 -5c-7 -7 -15 2 1 7c18 -1 16 -12 -1 -7", "#f1cd7a", 2);
+    ctx.save(); ctx.translate(0, -2); ctx.scale(1, .5); flower(0, 0, 34); ctx.restore();
+    flower(-34, -13, 18); flower(36, 1, 14);
     ctx.restore();
     for (const d of dust) {
       d.x += d.vx; d.y += d.vy; d.vy += .05; d.life -= .025;
@@ -549,7 +631,7 @@ window.World = (() => {
   }
   function drawButterfly(t) {
     if (!messenger) return;
-    const p = butterflyAt(t), flap = .25 + .75 * Math.abs(Math.sin(t / (leaving ? 80 : 150))), k = U * 3.1;
+    const p = butterflyAt(t), flap = .3 + .7 * Math.abs(Math.sin(t / (leaving ? 80 : 190))), k = U * 3.2;
     if (leaving && t - leaving > 3000) return;
     halo(p.x, p.y, 95 * U, "255,150,200", .4);
     if (!leaving) {
@@ -559,28 +641,17 @@ window.World = (() => {
       line("M0 0L-16 22M0 0L16 22", "rgba(255,230,240,.8)", .8);
       ctx.fillStyle = "#fff6e6"; ctx.fillRect(-30, 20, 60, 40);
       line("M-30 20L0 43L30 20M-30 60L-8 37M30 60L8 37", "#d9b98a", 1.3);
-      shape("M0 38C-9 30 -13 40 0 50C13 40 9 30 0 38Z", "#d6336c");
+      flower(0, 42, 30); flower(-24, 56, 14); flower(25, 24, 12);
       ctx.restore();
     }
-    for (const side of [-1, 1]) {
-      ctx.save(); ctx.translate(p.x, p.y); ctx.scale(side * flap * k, k);
-      shape("M0 -2C4 -18 21 -16 18 -6C16 1 7 2 0 1Z", "#ff77b0");
-      shape("M0 0C9 0 15 5 12 11C8 17 1 9 0 2Z", "#f0559a");
-      shape("M2 -3C6 -13 16 -12 14 -6C11 -1 6 -1 2 -1Z", "#ffb3d3");
-      line("M0 -2C4 -18 21 -16 18 -6C16 1 7 2 0 1C9 0 15 5 12 11C8 17 1 9 0 2", "#8c1d55", .9);
-      line("M1 -2L14 -11M1 -1L16 -6M1 1L11 9M1 1L6 11", "rgba(140,29,85,.5)", .35);
-      [[15, -11], [16.5, -7], [11, 10]].forEach(([a, b]) => ellipse(a, b, .9, .9, "#fff"));
-      ctx.restore();
-    }
-    ellipse(p.x, p.y + 2 * U, 3.2 * U, 17 * U, "#5b1438");
-    line(`M${p.x} ${p.y - 14 * U}q${-6 * U} ${-14 * U} ${-13 * U} ${-16 * U}M${p.x} ${p.y - 14 * U}q${6 * U} ${-14 * U} ${13 * U} ${-16 * U}`, "#5b1438", 1.6);
+    queen(p.x, p.y - 8 * U, k, flap, Math.sin(t / 900) * .14, t);
     if (p.arrived && !delivered) { delivered = true; if (onDeliver) onDeliver(); }
   }
 
   // Where the firecracker lighters stand, in screen places.
   function spot() {
     const at = (x, y, size) => ({ x: W * x, y: Y(y), s: S * size });
-    return { left: at(.2, .87, 1.6), right: at(.82, .87, 1.6), rabbit: rabbitArrived ? pinkAt(1) : at(.5, .95, 1) };
+    return { left: mob[0] ? screenOf(mob[0]) : at(.3, .9, 1), right: mob[1] ? screenOf(mob[1]) : at(.7, .9, 1), rabbit: rabbitArrived ? pinkAt(1) : at(.5, .95, 1) };
   }
 
   /* ---------- midnight: firecrackers and the message in the sky ---------- */
@@ -742,10 +813,9 @@ window.World = (() => {
   // At midnight two rabbits come forward to light their crackers.
   function gather() {
     camGoal = null;
-    cam = clamp(.61 * WW - W / 2, 0, WW - W);
-    const p = spot();
-    [[mob[0], p.left.x + 30 * U - 45 * S, 1], [mob[1], p.right.x - 30 * U + 45 * S, -1]].forEach(([a, x, dir]) =>
-      Object.assign(a, { x: (cam + x) / WW, y: .865, dir, act: null, forever: true }));
+    cam = clamp(.56 * WW - W / 2, 0, WW - W);
+    [[mob[0], 722, 796, 1], [mob[1], 868, 816, -1]].forEach(([a, px, py, dir]) =>
+      Object.assign(a, { x: spotX(px), y: spotY(py), dir, act: null, forever: true }));
   }
 
   /* ---------- touching things and looking around ---------- */
