@@ -68,6 +68,21 @@ Forever and always yours. ❤️🌻`
 // The album: one page for each picture or video in images/memories (kept only on the live site).
 window.CONFIG.memories = [
   {
+    "title": "New year, deeper love",
+    "text": "I did not think I could love you more, and then came another day.",
+    "photo": "images/memories/45.jpg"
+  },
+  {
+    "title": "Across any distance",
+    "text": "However far you are, I carry you right here in my chest.",
+    "photo": "images/memories/43.jpg"
+  },
+  {
+    "title": "Goodnight, my love",
+    "text": "You are my last thought at night and my first prayer at dawn.",
+    "photo": "images/memories/44.jpg"
+  },
+  {
     "title": "Where forever began",
     "text": "Before you, I only had days. After you, I had a love story.",
     "photo": "images/memories/01.jpg"
@@ -276,21 +291,6 @@ window.CONFIG.memories = [
     "title": "Your glow",
     "text": "The moon borrows its softness from moments like you.",
     "photo": "images/memories/42.jpg"
-  },
-  {
-    "title": "Across any distance",
-    "text": "However far you are, I carry you right here in my chest.",
-    "photo": "images/memories/43.jpg"
-  },
-  {
-    "title": "Goodnight, my love",
-    "text": "You are my last thought at night and my first prayer at dawn.",
-    "photo": "images/memories/44.jpg"
-  },
-  {
-    "title": "New year, deeper love",
-    "text": "I did not think I could love you more, and then came another day.",
-    "photo": "images/memories/45.jpg"
   },
   {
     "title": "Turn the page with me",
