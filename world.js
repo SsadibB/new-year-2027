@@ -622,7 +622,7 @@ window.World = (() => {
   const ease = (k) => k * k * (3 - 2 * k);
   function butterflyAt(t) {
     const k = ease(clamp((t - messenger) / 3800, 0, 1)), out = leaving ? ease(clamp((t - leaving) / 3000, 0, 1)) : 0;
-    const x = lerp(lerp(-70, W / 2, k), W + 90, out), y = lerp(lerp(H * .22, H * .52, k), H * .1, out);
+    const x = lerp(lerp(-70, W / 2, k), W + 90, out), y = lerp(lerp(H * .22, H * (party ? .66 : .52), k), H * .1, out);
     const wild = 1 - k * .75 + out;
     return { x: x + Math.sin(t / 520) * 22 * wild, y: y + Math.sin(t / 260) * 16 * wild + Math.sin(t / 700) * 6, arrived: k >= 1 };
   }
@@ -655,7 +655,9 @@ window.World = (() => {
   let party = 0, rockets = [], sparks = [], text = [], sticks = [], textSize = 100, burstDone = [false, false];
   // one great shell for each line of the message: when it goes up (seconds after midnight)
   const SHELLS = [2.2, 5.6], RISE = 1.3;
-  const lineY = (i) => H * .2 + i * textSize * 1.25;
+  // where the painted moon is on screen; the message sits just under it
+  const moon = () => ({ x: WW * (GAP.x + GAP.w * .56) - cam, y: clamp(H - WW * 9 / 16 * (1 - GAP.h * .52), H * .1, H * .4) });
+  const lineY = (i) => moon().y + textSize * (.95 + i * 1.25);
   const COLOURS = ["#ffd66e", "#ff7f9f", "#8fe3ff", "#c9a2ff", "#fff3cf", "#86f7b5", "#ff9a52"];
 
   function burst(x, y, n, speed, colour = COLOURS[Math.random() * COLOURS.length | 0], size = 1.7) {
@@ -675,14 +677,14 @@ window.World = (() => {
     const size = Math.min(150, H * .11, 100 * W * .9 / Math.max(...lines.map((l) => o.measureText(l).width)));
     textSize = size;
     o.font = font(size); o.textAlign = "center"; o.textBaseline = "middle";
-    lines.forEach((l, i) => o.fillText(l, W / 2, H * .2 + i * size * 1.25));
+    lines.forEach((l, i) => o.fillText(l, W / 2, lineY(i)));
     const data = o.getImageData(0, 0, off.width, off.height).data, step = Math.max(3, Math.round(size / 28));
     text = [];
     for (let y = 0; y < H * .6; y += step)
       for (let x = 0; x < off.width; x += step)
         if (data[(y * off.width + x) * 4 + 3] > 130)
           {
-          const line = y > H * .2 + size * .62 ? 1 : 0, shown = burstDone[line];
+          const line = y > lineY(0) + size * .62 ? 1 : 0, shown = burstDone[line];
           text.push({ tx: x, ty: y, x, y, vx: 0, vy: 0, on: shown, p: rand(0, TAU), line });
         }
   }
@@ -690,15 +692,17 @@ window.World = (() => {
   function fireworks(t) {
     if (!party) return;
     const age = (t - party) / 1000, p = spot();
-    // rockets far away over the mountains
-    if (Math.random() < (age < 40 ? .15 : .04))
-      rockets.push({ x: rand(W * .08, W * .92), y: H * .46, top: rand(H * .05, H * .34), far: Math.random() < .5 });
+    // small rockets far away, bursting in the sky around the moon
+    if (Math.random() < (age < 40 ? .14 : .04)) {
+      const m = moon(), reach = Math.min(W * .42, H * .3);
+      rockets.push({ x: m.x + rand(-reach, reach), y: H * .46, top: Math.max(H * .03, m.y + rand(-H * .11, H * .09)), far: Math.random() < .6 });
+    }
     for (const r of rockets) {
-      r.y -= r.far ? 2.6 : 3.6;
+      r.y -= r.far ? 2.2 : 3;
       ctx.fillStyle = "rgba(255,231,173,.75)"; ctx.fillRect(r.x, r.y, 1.2, 5);
       if (r.y <= r.top) {
         r.done = true;
-        burst(r.x, r.y, r.far ? 30 : 48, r.far ? 1.2 : 1.9, undefined, r.far ? .8 : 1.1);
+        burst(r.x, r.y, r.far ? 28 : 42, r.far ? .9 : 1.4, undefined, r.far ? .7 : 1);
         bang(r.far ? .025 : .05);
       }
     }
