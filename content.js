@@ -64,3 +64,242 @@ I love you beyond yesterday, beyond today, and beyond all the tomorrows I haven'
 
 Forever and always yours. ❤️🌻`
 };
+
+// The album: one page for each picture or video in images/memories (kept only on the live site).
+window.CONFIG.memories = [
+  {
+    "title": "Where it begins",
+    "text": "Of all the stories in the world, ours is my favourite one.",
+    "photo": "images/memories/01.jpg"
+  },
+  {
+    "title": "My favourite place",
+    "text": "It was never a place. It is wherever you are.",
+    "photo": "images/memories/02.jpg"
+  },
+  {
+    "title": "You",
+    "text": "One look at you and my whole day finds its way.",
+    "photo": "images/memories/03.jpg"
+  },
+  {
+    "title": "Little joys",
+    "text": "The smallest moments with you are the ones I keep the longest.",
+    "photo": "images/memories/04.jpg"
+  },
+  {
+    "title": "Held close",
+    "text": "Some memories I never want to put down.",
+    "photo": "images/memories/05.jpg"
+  },
+  {
+    "title": "My sunshine",
+    "text": "You brighten things without even trying.",
+    "video": "images/memories/06.mp4"
+  },
+  {
+    "title": "Still smiling",
+    "text": "I come back to this one and smile all over again.",
+    "photo": "images/memories/07.jpg"
+  },
+  {
+    "title": "Home",
+    "text": "My heart knows exactly where it belongs.",
+    "photo": "images/memories/08.jpg"
+  },
+  {
+    "title": "This feeling",
+    "text": "If I could bottle it, I would keep it forever.",
+    "photo": "images/memories/09.jpg"
+  },
+  {
+    "title": "Lucky me",
+    "text": "Out of everyone, I got to share this with you.",
+    "photo": "images/memories/10.jpg"
+  },
+  {
+    "title": "A quiet kind of love",
+    "text": "No big words needed, only you.",
+    "video": "images/memories/11.mp4"
+  },
+  {
+    "title": "Stay",
+    "text": "Stay in my days, all of them.",
+    "photo": "images/memories/12.jpg"
+  },
+  {
+    "title": "Softly",
+    "text": "You make the world gentler just by being in it.",
+    "photo": "images/memories/13.jpg"
+  },
+  {
+    "title": "My answer",
+    "text": "Whatever the question is, I would still choose you.",
+    "photo": "images/memories/14.jpg"
+  },
+  {
+    "title": "Forever material",
+    "text": "This is one for when we are old and remembering.",
+    "photo": "images/memories/15.jpg"
+  },
+  {
+    "title": "Butterflies",
+    "text": "You still give me butterflies, every single time.",
+    "video": "images/memories/16.mp4"
+  },
+  {
+    "title": "My calm",
+    "text": "When everything is loud, you are my quiet.",
+    "photo": "images/memories/17.jpg"
+  },
+  {
+    "title": "Treasure",
+    "text": "Worth more to me than anything I could buy.",
+    "photo": "images/memories/18.jpg"
+  },
+  {
+    "title": "Us",
+    "text": "Two letters that hold my whole heart.",
+    "photo": "images/memories/19.jpg"
+  },
+  {
+    "title": "Heartbeat",
+    "text": "Somewhere in this memory my heart skipped.",
+    "photo": "images/memories/20.jpg"
+  },
+  {
+    "title": "Again and again",
+    "text": "I would live this a thousand times.",
+    "video": "images/memories/21.mp4"
+  },
+  {
+    "title": "Your magic",
+    "text": "Ordinary days turn golden around you.",
+    "photo": "images/memories/22.jpg"
+  },
+  {
+    "title": "Kept safe",
+    "text": "I tuck this one where I keep the best things.",
+    "video": "images/memories/23.mp4"
+  },
+  {
+    "title": "Sweetest thing",
+    "text": "Life tastes sweeter with you in it.",
+    "photo": "images/memories/24.jpg"
+  },
+  {
+    "title": "My person",
+    "text": "The one I want to tell everything to, first.",
+    "photo": "images/memories/25.jpg"
+  },
+  {
+    "title": "Always",
+    "text": "Today, tomorrow, and every new year after.",
+    "photo": "images/memories/26.jpg"
+  },
+  {
+    "title": "So grateful",
+    "text": "Thank you for every bit of yourself you share with me.",
+    "photo": "images/memories/27.jpg"
+  },
+  {
+    "title": "Warmth",
+    "text": "You feel like warm light on a cold evening.",
+    "photo": "images/memories/28.jpg"
+  },
+  {
+    "title": "Adored",
+    "text": "I hope you see yourself the way I see you.",
+    "video": "images/memories/29.mp4"
+  },
+  {
+    "title": "Our time",
+    "text": "Time goes too fast when it is ours.",
+    "photo": "images/memories/30.jpg"
+  },
+  {
+    "title": "Dreaming",
+    "text": "Half of my dreams have you in them. The other half are about you.",
+    "photo": "images/memories/31.jpg"
+  },
+  {
+    "title": "Unforgettable",
+    "text": "I could forget the date, never the feeling.",
+    "video": "images/memories/32.mp4"
+  },
+  {
+    "title": "Beautiful",
+    "text": "Inside and out, and then some.",
+    "photo": "images/memories/33.jpg"
+  },
+  {
+    "title": "Together",
+    "text": "Everything is better when it is us.",
+    "photo": "images/memories/34.jpg"
+  },
+  {
+    "title": "My wish",
+    "text": "That you stay this happy, and that I get to see it.",
+    "photo": "images/memories/35.jpg"
+  },
+  {
+    "title": "Cherished",
+    "text": "Every piece of you is precious to me.",
+    "video": "images/memories/36.mp4"
+  },
+  {
+    "title": "One more",
+    "text": "Because one memory of you is never enough.",
+    "photo": "images/memories/37.jpg"
+  },
+  {
+    "title": "Promise",
+    "text": "I will keep choosing you, on easy days and hard ones.",
+    "photo": "images/memories/38.jpg"
+  },
+  {
+    "title": "Endlessly",
+    "text": "My love for you does not know how to stop.",
+    "photo": "images/memories/39.jpg"
+  },
+  {
+    "title": "My favourite chapter",
+    "text": "And we are only getting started.",
+    "video": "images/memories/40.mp4"
+  },
+  {
+    "title": "All yours",
+    "text": "Every part of this heart has your name on it.",
+    "photo": "images/memories/41.jpg"
+  },
+  {
+    "title": "Glow",
+    "text": "You leave a little light behind wherever you go.",
+    "photo": "images/memories/42.jpg"
+  },
+  {
+    "title": "Close to me",
+    "text": "Near or far, you are never out of my heart.",
+    "photo": "images/memories/43.jpg"
+  },
+  {
+    "title": "Sweet dreams",
+    "text": "The last thought of my day, very often, is you.",
+    "photo": "images/memories/44.jpg"
+  },
+  {
+    "title": "New year, same love",
+    "text": "Only bigger than it was before.",
+    "photo": "images/memories/45.jpg"
+  },
+  {
+    "title": "Next page",
+    "text": "I cannot wait to fill it with you.",
+    "photo": "images/memories/46.jpg"
+  },
+  {
+    "title": "To be continued",
+    "text": "The best memories of ours have not happened yet.",
+    "photo": "images/memories/47.jpg"
+  }
+];

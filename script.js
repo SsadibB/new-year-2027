@@ -12,24 +12,40 @@
     const cover = () => [node("h2", "Our memories"), node("p", "For " + content.name), node("p", "Turn the page →")];
     pages = [cover];
     content.memories.forEach((memory, i) => pages.push(() => {
-      const frame = node("div"), empty = node("span", "A photo goes here");
+      const words = [node("h2", memory.title), node("p", memory.text)];
+      // A memory names its own video or picture. Locked site: the pictures inside the lock.
+      const source = memory.video || memory.photo || (photos ? photos[i] : "private/photos/" + (i + 1) + ".jpg");
+      if (!source) return words;
+      const frame = node("div"), empty = node("span", memory.video ? "Loading…" : "A photo goes here");
       frame.className = "photo";
       frame.append(empty);
-      // Locked site: the photos inside the lock. Preview: private/photos/1.jpg to 8.jpg.
-      const source = photos ? photos[i] : "private/photos/" + (i + 1) + ".jpg";
-      if (source) {
+      if (memory.video) {
+        const film = document.createElement("video");
+        Object.assign(film, { controls: true, playsInline: true, preload: "metadata", src: source });
+        // the garden music rests while a video speaks
+        film.onplay = () => hush(true);
+        film.onpause = film.onended = () => hush(false);
+        frame.replaceChildren(film);
+      } else {
         const image = new Image();
         image.alt = memory.title;
         image.onload = () => empty.replaceWith(image);
         image.src = source;
       }
-      return source ? [frame, node("h2", memory.title), node("p", memory.text)] : [node("h2", memory.title), node("p", memory.text)];
+      return [frame, ...words];
     }));
+  }
+  let hushed = false;
+  function hush(on) {
+    if (on && !hushed && $("sound").textContent.endsWith("on")) { hushed = true; $("sound").click(); }
+    else if (!on && hushed) { hushed = false; $("sound").click(); }
   }
 
   function showPage(n) {
     at = Math.max(0, Math.min(pages.length - 1, n));
     const page = $("page");
+    page.querySelector("video")?.pause();
+    hush(false);
     page.replaceChildren(...pages[at]());
     page.scrollTop = 0;
     page.classList.remove("turn"); void page.offsetWidth; page.classList.add("turn");
@@ -41,10 +57,11 @@
   $("prev").onclick = () => showPage(at - 1);
   $("next").onclick = () => showPage(at + 1);
   $("closeAlbum").onclick = () => $("album").close();
-  $("album").addEventListener("close", () => bringRabbit());
+  $("album").addEventListener("close", () => { $("page").querySelector("video")?.pause(); bringRabbit(); });
   let touchX;
   $("page").ontouchstart = (e) => (touchX = e.touches[0].clientX);
   $("page").ontouchend = (e) => {
+    if (e.target.tagName === "VIDEO") return; // dragging along a video is not turning the page
     const moved = e.changedTouches[0].clientX - touchX;
     if (Math.abs(moved) > 50) showPage(at + (moved < 0 ? 1 : -1));
   };
