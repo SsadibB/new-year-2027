@@ -68,8 +68,8 @@ Forever and always yours. ❤️🌻`
 // The album: one page for each picture or video in images/memories (kept only on the live site).
 window.CONFIG.memories = [
   {
-    "title": "New year, deeper love",
-    "text": "I did not think I could love you more, and then came another day.",
+    "title": "Where it begins",
+    "text": "Before you, I only had days. After you, I had a love story.",
     "photo": "images/memories/45.jpg"
   },
   {
@@ -83,8 +83,8 @@ window.CONFIG.memories = [
     "photo": "images/memories/44.jpg"
   },
   {
-    "title": "Where forever began",
-    "text": "Before you, I only had days. After you, I had a love story.",
+    "title": "New year, deeper love",
+    "text": "I did not think I could love you more, and then came another day.",
     "photo": "images/memories/01.jpg"
   },
   {
