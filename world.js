@@ -652,7 +652,7 @@ window.World = (() => {
   }
 
   /* ---------- midnight: firecrackers and the message in the sky ---------- */
-  let party = 0, rockets = [], sparks = [], text = [], sticks = [], textSize = 100, burstDone = [false, false];
+  let party = 0, flashes = [], rockets = [], sparks = [], text = [], sticks = [], textSize = 100, burstDone = [false, false];
   // one great shell for each line of the message: when it goes up (seconds after midnight)
   const SHELLS = [2.2, 5.6], RISE = 1.3;
   // where the painted moon is on screen; the message sits just under it
@@ -693,16 +693,19 @@ window.World = (() => {
     if (!party) return;
     const age = (t - party) / 1000, p = spot();
     // small rockets far away, bursting in the sky around the moon
-    if (Math.random() < (age < 40 ? .14 : .04)) {
-      const m = moon(), reach = Math.min(W * .42, H * .3);
-      rockets.push({ x: m.x + rand(-reach, reach), y: H * .46, top: Math.max(H * .03, m.y + rand(-H * .11, H * .09)), far: Math.random() < .6 });
+    if (Math.random() < (age < 40 ? .14 : .05)) {
+      const m = moon(), reach = Math.min(W * .44, H * .42);
+      rockets.push({ x: m.x + rand(-reach, reach), y: H * .46, top: Math.max(H * .03, m.y + rand(-H * .1, H * .17)), far: Math.random() < .6 });
     }
     for (const r of rockets) {
       r.y -= r.far ? 2.2 : 3;
-      ctx.fillStyle = "rgba(255,231,173,.75)"; ctx.fillRect(r.x, r.y, 1.2, 5);
+      halo(r.x, r.y, 9, "255,225,160", .7); ctx.fillStyle = "#fff0c2"; ctx.fillRect(r.x - 1, r.y, 2, 9);
       if (r.y <= r.top) {
         r.done = true;
-        burst(r.x, r.y, r.far ? 28 : 42, r.far ? .9 : 1.4, undefined, r.far ? .7 : 1);
+        const colour = COLOURS[Math.random() * COLOURS.length | 0];
+        burst(r.x, r.y, r.far ? 56 : 84, r.far ? 1.8 : 2.7, colour, r.far ? 1.6 : 2.2);
+        burst(r.x, r.y, 20, r.far ? .9 : 1.3, "#fff3cf", 1.4);
+        flashes.push({ x: r.x, y: r.y, size: r.far ? 75 : 115, rgb: [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16)).join(","), life: 1 });
         bang(r.far ? .025 : .05);
       }
     }
@@ -719,6 +722,9 @@ window.World = (() => {
       }
     }
     ctx.globalCompositeOperation = "lighter";
+    // each blast lights up the sky around it for a moment
+    for (const f of flashes) { halo(f.x, f.y, f.size, f.rgb, .5 * f.life); f.life -= .025; }
+    flashes = flashes.filter((f) => f.life > 0);
     for (const k of sparks) {
       k.px = k.x; k.py = k.y; k.x += k.vx; k.y += k.vy; k.vx *= .975; k.vy = k.vy * .975 + .05; k.life -= k.fade;
       ctx.globalAlpha = Math.max(0, k.life); ctx.strokeStyle = k.colour; ctx.lineWidth = k.size;
